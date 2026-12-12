@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+version = "1.0.0"
+description = "Reproducible perfect and braided maze generator for A-Maze-ing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{name = "jvan-ges", email = "jvan-ges@student.s19.be"}]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Games/Entertainment :: Puzzle Games",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+    "flake8>=7.0",
+    "mypy>=1.10",
+]
+
+[tool.setuptools]
+py-modules = ["mazegen"]
+
+[tool.mypy]
+exclude = "(^|/)(\\.venv|build|dist)/"
