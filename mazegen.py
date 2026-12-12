@@ -12,7 +12,7 @@ Le module constitue à lui seul le paquet ``mazegen``. Exemple minimal :
 ``grid[y][x]`` contient un entier dont les bits 0 à 3 représentent les murs
 nord, est, sud et ouest. Les propriétés ``pattern_cells``, ``dead_ends`` et
 ``cycle_count`` permettent d'inspecter le résultat. Les algorithmes disponibles
-sont ``backtracker`` (par défaut) et ``prim``. Un même graine produit toujours
+sont ``backtracker`` (par défaut) et ``prim``. Une même graine produit toujours
 le même labyrinthe.
 """
 
@@ -52,9 +52,9 @@ class MazeError(Exception):
 
 
 class MazeGenerator:
-    """Génère, résout et exporte un labyrinthe orthogonale.
+    """Génère, résout et exporte un labyrinthe orthogonal.
 
-    Args:
+    Arguments:
         width: Nombre de cellules en largeur.
         height: Nombre de cellules en hauteur.
         entry: Coordonnées ``(x, y)`` de l'entrée.
@@ -77,23 +77,29 @@ class MazeGenerator:
     ) -> None:
         """Valide les paramètres et initialise un générateur vide."""
         if not isinstance(width, int) or not isinstance(height, int):
-            raise MazeError("Width and height must be integers.")
+            raise MazeError("Les dimensions doivent être des entiers.")
         if width < 1 or height < 1:
-            raise MazeError("Width and height must be positive.")
+            raise MazeError("Les dimensions doivent être positives.")
         if width * height > MAX_CELLS:
-            raise MazeError(f"The maze cannot exceed {MAX_CELLS} cells.")
+            raise MazeError(
+                f"Le labyrinthe ne peut pas dépasser {MAX_CELLS} cellules."
+            )
         self.width = width
         self.height = height
         self.entry = entry
         self.exit = exit
-        self._validate_cell(entry, "Entry")
-        self._validate_cell(exit, "Exit")
+        self._validate_cell(entry, "L'entrée")
+        self._validate_cell(exit, "La sortie")
         if entry == exit:
-            raise MazeError("Entry and exit must be different.")
+            raise MazeError("L'entrée et la sortie doivent être différentes.")
         if algorithm not in {"backtracker", "prim"}:
-            raise MazeError("Algorithm must be 'backtracker' or 'prim'.")
+            raise MazeError(
+                "L'algorithme doit être 'backtracker' ou 'prim'."
+            )
         if not perfect and (width < 2 or height < 2 or width * height < 6):
-            raise MazeError("A non-perfect maze needs at least a 2x3 grid.")
+            raise MazeError(
+                "Un labyrinthe non parfait nécessite au moins une grille 2x3."
+            )
         self.perfect = perfect
         self.algorithm = algorithm
         self.seed = seed
@@ -112,7 +118,9 @@ class MazeGenerator:
         """Vérifie qu'une coordonnée appartient au plateau."""
         x, y = cell
         if not 0 <= x < self.width or not 0 <= y < self.height:
-            raise MazeError(f"{name} {cell} is outside the maze bounds.")
+            raise MazeError(
+                f"{name} {cell} est en dehors des limites du labyrinthe."
+            )
 
     @property
     def grid(self) -> Grid:
@@ -123,7 +131,9 @@ class MazeGenerator:
     def _ensure_generated(self) -> None:
         """Impose la génération avant de consulter la structure."""
         if not self._grid:
-            raise MazeError("Call generate() before accessing the maze.")
+            raise MazeError(
+                "Appelez generate() avant d'accéder au labyrinthe."
+            )
 
     @property
     def pattern_cells(self) -> frozenset[Cell]:
@@ -171,7 +181,8 @@ class MazeGenerator:
         self._pattern_candidate_index = 0
         if self.width < PATTERN_WIDTH or self.height < PATTERN_HEIGHT:
             self.warnings.append(
-                "Maze too small for the '42' pattern; it was omitted."
+                "Labyrinthe trop petit pour le motif '42' : "
+                "celui-ci a été omis."
             )
             return
         self._pattern_protected = {self.entry, self.exit}
@@ -214,7 +225,8 @@ class MazeGenerator:
                 return
         if not self.warnings:
             self.warnings.append(
-                "No valid placement for the '42' pattern; it was omitted."
+                "Aucun emplacement valide pour le motif '42' : "
+                "celui-ci a été omis."
             )
 
     def _cells_for_pattern(self, left: int, top: int) -> set[Cell]:
@@ -349,14 +361,16 @@ class MazeGenerator:
             ):
                 break
         if best is None:
-            raise MazeError("The non-perfect maze could not be generated.")
+            raise MazeError("Le labyrinthe non parfait n'a pas pu être créé.")
         self._grid = best
         if self.cycle_count < 2 or not self._has_two_routes():
             raise MazeError(
-                "These parameters cannot provide two independent routes."
+                "Ces paramètres ne permettent pas deux chemins indépendants."
             )
         if best_dead_ends > 2:
-            raise MazeError("Unable to keep dead-ends rare on this board.")
+            raise MazeError(
+                "Impossible de limiter les culs-de-sac sur ce plateau."
+            )
 
     def _braid(self) -> None:
         """Supprime les culs-de-sac puis ajoute des boucles sans zone 3x3."""
@@ -522,10 +536,13 @@ class MazeGenerator:
     def _find_path(self, start: Cell, goal: Cell) -> list[Cell]:
         """Calcule un plus court chemin en largeur d'abord."""
         self._ensure_generated()
-        self._validate_cell(start, "Start")
-        self._validate_cell(goal, "Goal")
+        self._validate_cell(start, "Le départ")
+        self._validate_cell(goal, "L'arrivée")
         if start in self._pattern_cells or goal in self._pattern_cells:
-            raise MazeError("A path endpoint cannot be a closed pattern cell.")
+            raise MazeError(
+                "Une extrémité du chemin ne peut pas être "
+                "une cellule du motif."
+            )
         parent: dict[Cell, Cell | None] = {start: None}
         queue = deque([start])
         while queue and goal not in parent:
@@ -535,7 +552,7 @@ class MazeGenerator:
                     parent[neighbour] = current
                     queue.append(neighbour)
         if goal not in parent:
-            raise MazeError("No path exists between the requested cells.")
+            raise MazeError("Aucun chemin ne relie les cellules demandées.")
         path = []
         cursor: Cell | None = goal
         while cursor is not None:
@@ -584,21 +601,21 @@ class MazeGenerator:
     def validate(self) -> None:
         """Vérifie la cohérence et toutes les propriétés du mode demandé."""
         if len(self._grid) != self.height:
-            raise MazeError("Invalid grid height.")
+            raise MazeError("Hauteur de grille invalide.")
         for y, row in enumerate(self._grid):
             if len(row) != self.width:
-                raise MazeError("Invalid grid width.")
+                raise MazeError("Largeur de grille invalide.")
             for x, value in enumerate(row):
                 if not isinstance(value, int) or not 0 <= value <= 15:
-                    raise MazeError(f"Invalid wall value at {(x, y)}.")
+                    raise MazeError(f"Valeur de mur invalide en {(x, y)}.")
                 if y == 0 and not value & NORTH:
-                    raise MazeError("The northern border must be closed.")
+                    raise MazeError("La bordure nord doit être fermée.")
                 if y == self.height - 1 and not value & SOUTH:
-                    raise MazeError("The southern border must be closed.")
+                    raise MazeError("La bordure sud doit être fermée.")
                 if x == 0 and not value & WEST:
-                    raise MazeError("The western border must be closed.")
+                    raise MazeError("La bordure ouest doit être fermée.")
                 if x == self.width - 1 and not value & EAST:
-                    raise MazeError("The eastern border must be closed.")
+                    raise MazeError("La bordure est doit être fermée.")
                 for dx, dy, wall, _ in DIRECTIONS[:2]:
                     if not self._inside(x + dx, y + dy):
                         continue
@@ -606,12 +623,15 @@ class MazeGenerator:
                     if bool(value & wall) != bool(
                         other & OPPOSITE_WALL[wall]
                     ):
-                        raise MazeError("Neighbouring wall values disagree.")
+                        raise MazeError(
+                            "Les murs de deux cellules voisines divergent."
+                        )
         for cell in self._pattern_cells:
             x, y = cell
             if self._grid[y][x] != 15:
                 raise MazeError(
-                    "Every '42' pattern cell must be fully closed."
+                    "Chaque cellule du motif '42' doit être "
+                    "entièrement fermée."
                 )
         open_cells = {
             (x, y)
@@ -620,20 +640,26 @@ class MazeGenerator:
             if (x, y) not in self._pattern_cells
         }
         if not open_cells:
-            raise MazeError("The maze has no open cells.")
+            raise MazeError(
+                "Le labyrinthe ne contient aucune cellule ouverte."
+            )
         reached = set(self._walk(next(iter(open_cells))))
         if reached != open_cells:
-            raise MazeError("Every open cell must be connected.")
+            raise MazeError(
+                "Toutes les cellules ouvertes doivent être reliées."
+            )
         self._find_path(self.entry, self.exit)
         self._validate_open_areas()
         cycles = self.cycle_count
         if self.perfect and cycles != 0:
-            raise MazeError("A perfect maze cannot contain loops.")
+            raise MazeError(
+                "Un labyrinthe parfait ne peut contenir de boucle."
+            )
         if not self.perfect:
             if cycles < 2 or not self._has_two_routes():
-                raise MazeError("Two independent routes are required.")
+                raise MazeError("Deux chemins indépendants sont nécessaires.")
             if len(self.dead_ends) > 2:
-                raise MazeError("The board contains too many dead-ends.")
+                raise MazeError("Le plateau contient trop de culs-de-sac.")
 
     def _walk(self, start: Cell) -> set[Cell]:
         """Parcourt toutes les cellules accessibles depuis ``start``."""
@@ -663,5 +689,6 @@ class MazeGenerator:
                                 fully_open = False
                 if fully_open:
                     raise MazeError(
-                        "Open areas cannot be larger than 2 cells."
+                        "Les zones ouvertes ne peuvent pas "
+                        "dépasser 2 cellules."
                     )

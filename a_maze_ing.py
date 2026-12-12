@@ -29,9 +29,23 @@ def create_maze(config: MazeConfig) -> MazeGenerator:
 def _parser() -> argparse.ArgumentParser:
     """Construit l'interface de la ligne de commande."""
     parser = argparse.ArgumentParser(
-        description="Generate and display a maze from a configuration file."
+        description=(
+            "Génère et affiche un labyrinthe depuis un fichier de "
+            "configuration."
+        ),
+        add_help=False,
     )
-    parser.add_argument("config", help="path to the KEY=VALUE configuration")
+    parser._positionals.title = "Arguments positionnels"
+    parser._optionals.title = "Options"
+    parser.add_argument(
+        "-h",
+        "--help",
+        action="help",
+        help="afficher ce message d'aide et quitter",
+    )
+    parser.add_argument(
+        "config", help="chemin du fichier de configuration KEY=VALUE"
+    )
     return parser
 
 
@@ -42,23 +56,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         config = load_config(args.config)
         if Path(args.config).resolve() == Path(config.output_file).resolve():
             raise ConfigError(
-                "OUTPUT_FILE cannot overwrite the configuration."
+                "OUTPUT_FILE ne peut pas écraser le fichier de configuration."
             )
         maze = create_maze(config)
         maze.write(config.output_file)
         for warning in maze.warnings:
-            print(f"Warning: {warning}", file=sys.stderr)
+            print(f"Avertissement : {warning}", file=sys.stderr)
         if config.display:
             if sys.stdin.isatty() and sys.stdout.isatty():
                 TerminalDisplay(config).run(maze)
             else:
                 print(render_maze(maze, show_path=True, colour=False))
                 print(
-                    f"\nMaze written to {config.output_file} "
-                    f"(seed {maze.seed})."
+                    f"\nLabyrinthe écrit dans {config.output_file} "
+                    f"(graine {maze.seed})."
                 )
         else:
-            print(f"Maze written to {config.output_file} (seed {maze.seed}).")
+            print(
+                f"Labyrinthe écrit dans {config.output_file} "
+                f"(graine {maze.seed})."
+            )
         return 0
     except (
         ConfigError,
@@ -67,10 +84,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         RuntimeError,
         UnicodeError,
     ) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(f"Erreur : {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        print("\nInterrupted.", file=sys.stderr)
+        print("\nInterruption.", file=sys.stderr)
         return 130
 
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mazegen"
 version = "1.0.0"
-description = "Reproducible perfect and braided maze generator for A-Maze-ing"
+description = "Générateur reproductible de labyrinthes parfaits et tressés"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

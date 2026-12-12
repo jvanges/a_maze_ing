@@ -105,7 +105,7 @@ class ConfigTest(unittest.TestCase):
                 status = main([str(path)])
             self.assertEqual(status, 0, stderr.getvalue())
             self.assertTrue(output.exists())
-            self.assertIn("Maze written", stdout.getvalue())
+            self.assertIn("Labyrinthe écrit", stdout.getvalue())
 
     def test_main_reports_invalid_file(self) -> None:
         """Un fichier inexistant renvoie un échec sans traceback."""
@@ -114,7 +114,7 @@ class ConfigTest(unittest.TestCase):
         with redirect_stdout(stdout), redirect_stderr(stderr):
             status = main(["does-not-exist.txt"])
         self.assertEqual(status, 1)
-        self.assertIn("Error:", stderr.getvalue())
+        self.assertIn("Erreur :", stderr.getvalue())
 
     def test_main_handles_symlink_loops(self) -> None:
         """Une boucle de liens symboliques ne produit pas de traceback."""
@@ -129,7 +129,7 @@ class ConfigTest(unittest.TestCase):
             with redirect_stderr(stderr):
                 status = main([str(path)])
             self.assertEqual(status, 1)
-            self.assertIn("Error:", stderr.getvalue())
+            self.assertIn("Erreur :", stderr.getvalue())
 
 
 class DisplayTest(unittest.TestCase):
@@ -164,8 +164,8 @@ class DisplayTest(unittest.TestCase):
                 with redirect_stdout(output):
                     TerminalDisplay(config).run(maze)
             rendered = output.getvalue()
-            self.assertIn("Warning: Maze too small", rendered)
-            self.assertIn("A new maze was generated and saved.", rendered)
+            self.assertIn("Avertissement : Labyrinthe trop petit", rendered)
+            self.assertIn("nouveau labyrinthe a été généré", rendered)
 
 
 if __name__ == "__main__":

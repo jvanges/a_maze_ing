@@ -45,7 +45,8 @@ def _integer(value: str, key: str, line: int) -> int:
         return int(value, 10)
     except ValueError as error:
         raise ConfigError(
-            f"Line {line}: {key} must be an integer, got {value!r}."
+            f"Ligne {line} : {key} doit être un entier, "
+            f"valeur reçue {value!r}."
         ) from error
 
 
@@ -56,14 +57,16 @@ def _boolean(value: str, key: str, line: int) -> bool:
         return True
     if normalized in {"false", "no", "off", "0"}:
         return False
-    raise ConfigError(f"Line {line}: {key} must be True or False.")
+    raise ConfigError(f"Ligne {line} : {key} doit valoir True ou False.")
 
 
 def _coordinates(value: str, key: str, line: int) -> Cell:
     """Analyse une paire de coordonnées ``x,y``."""
     parts = value.split(",")
     if len(parts) != 2 or not all(part.strip() for part in parts):
-        raise ConfigError(f"Line {line}: {key} must use the x,y format.")
+        raise ConfigError(
+            f"Ligne {line} : {key} doit respecter le format x,y."
+        )
     return (
         _integer(parts[0].strip(), key, line),
         _integer(parts[1].strip(), key, line),
@@ -79,18 +82,20 @@ def load_config(filename: str | Path) -> MazeConfig:
             if not line or line.startswith("#"):
                 continue
             if "=" not in line:
-                raise ConfigError(f"Line {number}: expected KEY=VALUE.")
+                raise ConfigError(f"Ligne {number} : KEY=VALUE attendu.")
             key, value = line.split("=", 1)
             key = key.strip().upper()
             value = value.strip()
             if key not in ALLOWED_KEYS:
-                raise ConfigError(f"Line {number}: unknown key {key!r}.")
+                raise ConfigError(f"Ligne {number} : clé inconnue {key!r}.")
             if key in values:
-                raise ConfigError(f"Line {number}: duplicate key {key}.")
+                raise ConfigError(f"Ligne {number} : clé {key} en double.")
             values[key] = (value, number)
     missing = sorted(REQUIRED_KEYS - values.keys())
     if missing:
-        raise ConfigError(f"Missing mandatory keys: {', '.join(missing)}.")
+        raise ConfigError(
+            f"Clés obligatoires manquantes : {', '.join(missing)}."
+        )
 
     def get(key: str, default: str = "") -> tuple[str, int]:
         """Renvoie une valeur et son numéro de ligne."""
@@ -106,7 +111,9 @@ def load_config(filename: str | Path) -> MazeConfig:
     exit_cell = _coordinates(exit_value, "EXIT", exit_line)
     output_file = get("OUTPUT_FILE")[0]
     if not output_file or "\x00" in output_file:
-        raise ConfigError("OUTPUT_FILE must be a non-empty valid filename.")
+        raise ConfigError(
+            "OUTPUT_FILE doit contenir un nom de fichier valide et non vide."
+        )
     perfect_value, perfect_line = get("PERFECT", "False")
     perfect = _boolean(perfect_value, "PERFECT", perfect_line)
     seed_text, seed_line = get("SEED")
@@ -115,13 +122,13 @@ def load_config(filename: str | Path) -> MazeConfig:
         seed = _integer(seed_text, "SEED", seed_line)
     algorithm = get("ALGORITHM", "backtracker")[0].lower()
     if algorithm not in {"backtracker", "prim"}:
-        raise ConfigError("ALGORITHM must be 'backtracker' or 'prim'.")
+        raise ConfigError("ALGORITHM doit valoir 'backtracker' ou 'prim'.")
     display_value, display_line = get("DISPLAY", "True")
     display = _boolean(display_value, "DISPLAY", display_line)
     color = get("COLOR", "cyan")[0].lower()
     if color not in WALL_COLOURS:
         choices = ", ".join(WALL_COLOURS)
-        raise ConfigError(f"COLOR must be one of: {choices}.")
+        raise ConfigError(f"COLOR doit être l'une de ces valeurs : {choices}.")
     try:
         MazeGenerator(
             width,

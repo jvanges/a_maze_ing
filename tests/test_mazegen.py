@@ -160,7 +160,7 @@ class MazeGeneratorTest(unittest.TestCase):
         maze.generate()
         self.assertFalse(maze.pattern_cells)
         self.assertTrue(maze.warnings)
-        self.assertIn("too small", maze.warnings[0])
+        self.assertIn("trop petit", maze.warnings[0])
 
     def test_tiny_braided_maze(self) -> None:
         """Deux par trois suffit à créer deux cycles sans motif."""

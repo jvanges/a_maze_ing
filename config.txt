@@ -1,4 +1,4 @@
-# A-Maze-ing default configuration
+# Configuration par défaut d'A-Maze-ing
 WIDTH=20
 HEIGHT=15
 ENTRY=0,0
@@ -6,7 +6,7 @@ EXIT=19,14
 OUTPUT_FILE=maze.txt
 PERFECT=False
 
-# Optional settings
+# Paramètres facultatifs
 SEED=42
 ALGORITHM=backtracker
 DISPLAY=True

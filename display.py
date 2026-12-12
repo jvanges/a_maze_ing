@@ -164,17 +164,19 @@ class TerminalDisplay:
 
     def _summary(self, maze: MazeGenerator) -> str:
         """Décrit le mode et les mesures du labyrinthe courant."""
-        mode = "perfect" if maze.perfect else "braided"
+        mode = "parfait" if maze.perfect else "tressé"
         return (
-            f"Mode: {mode} | Algorithm: {maze.algorithm} | Seed: {maze.seed}\n"
-            f"Dead-ends: {len(maze.dead_ends)} | Loops: {maze.cycle_count}\n"
-            f"Output: {self.config.output_file}"
+            f"Mode : {mode} | Algorithme : {maze.algorithm} | "
+            f"Graine : {maze.seed}\n"
+            f"Culs-de-sac : {len(maze.dead_ends)} | "
+            f"Boucles : {maze.cycle_count}\n"
+            f"Fichier de sortie : {self.config.output_file}"
         )
 
     def run(self, maze: MazeGenerator) -> None:
         """Affiche le labyrinthe et traite les commandes jusqu'à ``q``."""
         self.message = "\n".join(
-            f"Warning: {warning}" for warning in maze.warnings
+            f"Avertissement : {warning}" for warning in maze.warnings
         )
         while True:
             wall_colour = WALL_COLOURS[self.colour_index]
@@ -184,9 +186,9 @@ class TerminalDisplay:
             if self.message:
                 print(self.message)
                 self.message = ""
-            print("[r] regenerate  [p] path  [c] colour  [q] quit")
+            print("[r] régénérer  [p] chemin  [c] couleur  [q] quitter")
             try:
-                choice = input("Choice: ").strip().lower()
+                choice = input("Choix : ").strip().lower()
             except EOFError:
                 print()
                 return
@@ -199,12 +201,15 @@ class TerminalDisplay:
             elif choice == "r":
                 try:
                     maze = self._regenerate()
-                    messages = ["A new maze was generated and saved."]
+                    messages = [
+                        "Un nouveau labyrinthe a été généré et enregistré."
+                    ]
                     messages.extend(
-                        f"Warning: {warning}" for warning in maze.warnings
+                        f"Avertissement : {warning}"
+                        for warning in maze.warnings
                     )
                     self.message = "\n".join(messages)
                 except (MazeError, OSError) as error:
-                    self.message = f"Regeneration failed: {error}"
+                    self.message = f"Échec de la régénération : {error}"
             else:
-                self.message = "Unknown command; use r, p, c or q."
+                self.message = "Commande inconnue ; utilisez r, p, c ou q."
